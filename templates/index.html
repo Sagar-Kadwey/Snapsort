@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SnapSort – Organize your files into folders</title>
+  <meta name="description" content="Upload a pile of files, preview how they will be sorted, and download an organized ZIP.">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="SnapSort home">
+      <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+        <path d="M3 9a3 3 0 0 1 3-3h6l3 3h11a3 3 0 0 1 3 3v13a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3z" fill="#2447D8"/>
+        <path d="M3 14h26v11a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3z" fill="#4C6BF0"/>
+      </svg>
+      <span>SnapSort</span>
+    </a>
+    <p class="tagline">Messy downloads in, tidy folders out.</p>
+  </header>
+
+  <main>
+    <!-- Step 1: intake -->
+    <section id="intake" class="intake">
+      <h1>Drop the mess.<br>Get folders.</h1>
+      <p class="lede">Add the files from your Downloads folder. SnapSort sorts them by type, flags duplicates, cleans up names, and hands back one ZIP.</p>
+
+      <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-describedby="limits">
+        <input id="fileInput" type="file" multiple hidden>
+        <svg class="dz-icon" viewBox="0 0 64 64" width="56" height="56" aria-hidden="true">
+          <path d="M8 22a4 4 0 0 1 4-4h12l5 6h23a4 4 0 0 1 4 4v22a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M32 46V32m0 0-6 6m6-6 6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <p class="dz-title"><span class="dz-desktop">Drag files here, or </span><span class="link">choose files</span></p>
+        <p id="limits" class="dz-note">Up to {{ limits.files }} files · {{ limits.file_mb }} MB each · {{ limits.total_mb }} MB total</p>
+      </div>
+
+      <div id="errorBox" class="banner banner-error" role="alert" hidden></div>
+      <p class="privacy">Files are processed on this server only to build your ZIP and are deleted after {{ ttl_minutes }} minutes or when you start over.</p>
+    </section>
+
+    <!-- Step 2: review -->
+    <section id="review" class="review" hidden>
+      <div class="review-head">
+        <div>
+          <h2 id="summaryTitle">Review your folders</h2>
+          <p id="summaryText" class="muted"></p>
+        </div>
+        <button id="resetBtn" class="btn btn-ghost" type="button">Start over</button>
+      </div>
+
+      <div id="rejectedBox" class="banner banner-warn" hidden></div>
+
+      <div class="options" role="group" aria-label="Organizing options">
+        <label class="opt">
+          <input id="optRename" type="checkbox" checked>
+          <span><strong>Smart rename</strong><small>Tidy names, add dates to photos and videos, fix wrong extensions</small></span>
+        </label>
+        <label class="opt">
+          <input id="optSub" type="checkbox" checked>
+          <span><strong>Topic subfolders</strong><small>For example Documents/Finance or Images/Screenshots</small></span>
+        </label>
+        <label class="opt opt-select">
+          <span><strong>Exact duplicates</strong><small>Files with identical contents</small></span>
+          <select id="optDup" aria-label="What to do with exact duplicates">
+            <option value="folder">Move to _Duplicates</option>
+            <option value="skip">Leave out of ZIP</option>
+            <option value="keep">Keep where they are</option>
+          </select>
+        </label>
+      </div>
+
+      <div id="tree" class="tree" aria-live="polite"></div>
+
+      <div class="actionbar">
+        <div id="actionInfo" class="action-info"></div>
+        <button id="downloadBtn" class="btn btn-primary" type="button">Download ZIP</button>
+      </div>
+    </section>
+
+    <!-- Step 3: success -->
+    <section id="success" class="success" hidden>
+      <div class="check" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="30" height="30"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <h2>Your ZIP is ready</h2>
+      <p id="successText" class="muted"></p>
+      <div class="success-actions">
+        <button id="againBtn" class="btn btn-primary" type="button">Download again</button>
+        <button id="backBtn" class="btn btn-ghost" type="button">Adjust folders</button>
+        <button id="newBtn" class="btn btn-ghost" type="button">Sort new files</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Loading overlay -->
+  <div id="loader" class="loader" hidden role="status" aria-live="polite">
+    <div class="loader-card">
+      <div class="spinner" aria-hidden="true"></div>
+      <p id="loaderText">Working…</p>
+      <div class="bar" id="loaderBarWrap" hidden><div id="loaderBar" class="bar-fill"></div></div>
+    </div>
+  </div>
+
+  <footer class="foot">SnapSort runs on free, local logic. No paid APIs, no AI services.</footer>
+
+  <script>
+    window.SNAPSORT = {{ {"limits": limits, "categories": categories, "labels": labels} | tojson }};
+  </script>
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
